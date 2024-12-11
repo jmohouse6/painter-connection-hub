@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from "@/integrations/supabase/client";
 
 const containerStyle = {
   width: '100%',
@@ -28,11 +28,6 @@ const FindPainter = () => {
 
     // Fetch API key from Supabase
     const fetchApiKey = async () => {
-      const supabase = createClient(
-        import.meta.env.VITE_SUPABASE_URL,
-        import.meta.env.VITE_SUPABASE_ANON_KEY
-      );
-      
       const { data, error } = await supabase
         .from('secrets')
         .select('value')
