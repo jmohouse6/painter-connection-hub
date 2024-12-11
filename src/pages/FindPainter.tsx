@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const containerStyle = {
   width: '100%',
@@ -9,7 +11,7 @@ const containerStyle = {
 };
 
 const center = {
-  lat: 37.7749, // San Francisco coordinates as default
+  lat: 37.7749,
   lng: -122.4194
 };
 
@@ -17,16 +19,38 @@ const FindPainter = () => {
   const [painters, setPainters] = useState<any[]>([]);
   const [mapLoaded, setMapLoaded] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [apiKey, setApiKey] = useState(() => localStorage.getItem("google_maps_api_key") || "");
 
   useEffect(() => {
     const storedPainters = JSON.parse(localStorage.getItem("painters") || "[]");
     setPainters(storedPainters);
   }, []);
 
-  // Since we don't have actual coordinates yet, we'll generate some random ones around SF
   const generateRandomCoordinate = (base: number, range: number) => {
     return base + (Math.random() - 0.5) * range;
   };
+
+  const handleSetApiKey = () => {
+    const key = prompt("Please enter your Google Maps API key:");
+    if (key) {
+      localStorage.setItem("google_maps_api_key", key);
+      setApiKey(key);
+      toast.success("API key saved successfully!");
+      window.location.reload();
+    }
+  };
+
+  if (!apiKey) {
+    return (
+      <div className="min-h-screen bg-primary flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-4">Google Maps API Key Required</h2>
+          <p className="mb-4">Please set your Google Maps API key to view the map</p>
+          <Button onClick={handleSetApiKey}>Set API Key</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-primary">
@@ -48,7 +72,7 @@ const FindPainter = () => {
           
           <div className="bg-white rounded-xl shadow-lg overflow-hidden">
             <LoadScript 
-              googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ""}
+              googleMapsApiKey={apiKey}
               onLoad={() => setMapLoaded(true)}
             >
               <GoogleMap
