@@ -2,10 +2,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import Index from "./pages/Index";
 import JoinAsPainter from "./pages/JoinAsPainter";
 import FindPainter from "./pages/FindPainter";
+import Login from "./pages/Login";
 
 // Create a client
 const queryClient = new QueryClient({
@@ -16,6 +19,24 @@ const queryClient = new QueryClient({
   },
 });
 
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsAuthenticated(!!session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (isAuthenticated === null) {
+    return <div>Loading...</div>;
+  }
+
+  return isAuthenticated ? <>{children}</> : <Navigate to="/login" />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -24,9 +45,31 @@ function App() {
           <Toaster />
           <Sonner />
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/join-as-painter" element={<JoinAsPainter />} />
-            <Route path="/find-painter" element={<FindPainter />} />
+            <Route path="/login" element={<Login />} />
+            <Route
+              path="/"
+              element={
+                <PrivateRoute>
+                  <Index />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/join-as-painter"
+              element={
+                <PrivateRoute>
+                  <JoinAsPainter />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/find-painter"
+              element={
+                <PrivateRoute>
+                  <FindPainter />
+                </PrivateRoute>
+              }
+            />
           </Routes>
         </TooltipProvider>
       </QueryClientProvider>

@@ -1,20 +1,46 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { MessageSquare, Video, Calendar } from "lucide-react";
-import { Link } from "react-router-dom";
+import { MessageSquare, Video, Calendar, LogOut } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { PainterCard } from "@/components/painter/PainterCard";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const Index = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [painters, setPainters] = useState<any[]>([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const storedPainters = JSON.parse(localStorage.getItem("painters") || "[]");
     setPainters(storedPainters);
   }, []);
 
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+      navigate("/login");
+      toast.success("Logged out successfully");
+    } catch (error) {
+      toast.error("Error logging out");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-primary">
+      {/* Navigation */}
+      <nav className="bg-white shadow-sm">
+        <div className="container mx-auto px-4 py-4 flex justify-end">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 text-gray-600 hover:text-primary-accent transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </button>
+        </div>
+      </nav>
+
       {/* Hero Section */}
       <section className="section-padding min-h-[90vh] flex items-center relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary-dark/5 to-primary-dark/0" />
