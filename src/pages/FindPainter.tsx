@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { createClient } from '@supabase/supabase-js';
 
 const containerStyle = {
   width: '100%',
@@ -19,34 +20,48 @@ const FindPainter = () => {
   const [painters, setPainters] = useState<any[]>([]);
   const [mapLoaded, setMapLoaded] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem("google_maps_api_key") || "");
+  const [apiKey, setApiKey] = useState<string>("");
 
   useEffect(() => {
     const storedPainters = JSON.parse(localStorage.getItem("painters") || "[]");
     setPainters(storedPainters);
+
+    // Fetch API key from Supabase
+    const fetchApiKey = async () => {
+      const supabase = createClient(
+        import.meta.env.VITE_SUPABASE_URL,
+        import.meta.env.VITE_SUPABASE_ANON_KEY
+      );
+      
+      const { data, error } = await supabase
+        .from('secrets')
+        .select('value')
+        .eq('name', 'GOOGLE_MAPS_API_KEY')
+        .single();
+
+      if (error) {
+        toast.error("Failed to load Google Maps API key");
+        return;
+      }
+
+      if (data?.value) {
+        setApiKey(data.value);
+      }
+    };
+
+    fetchApiKey();
   }, []);
 
   const generateRandomCoordinate = (base: number, range: number) => {
     return base + (Math.random() - 0.5) * range;
   };
 
-  const handleSetApiKey = () => {
-    const key = prompt("Please enter your Google Maps API key:");
-    if (key) {
-      localStorage.setItem("google_maps_api_key", key);
-      setApiKey(key);
-      toast.success("API key saved successfully!");
-      window.location.reload();
-    }
-  };
-
   if (!apiKey) {
     return (
       <div className="min-h-screen bg-primary flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-4">Google Maps API Key Required</h2>
-          <p className="mb-4">Please set your Google Maps API key to view the map</p>
-          <Button onClick={handleSetApiKey}>Set API Key</Button>
+          <h2 className="text-2xl font-bold mb-4">Loading Google Maps...</h2>
+          <p className="mb-4">Please wait while we fetch the API key</p>
         </div>
       </div>
     );
