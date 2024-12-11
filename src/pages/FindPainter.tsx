@@ -31,7 +31,7 @@ const FindPainter = () => {
         <h1 className="heading-xl mb-6 text-primary-dark">Find Painters Near You</h1>
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           <LoadScript 
-            googleMapsApiKey="YOUR_GOOGLE_MAPS_API_KEY"
+            googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ""}
             onLoad={() => setMapLoaded(true)}
           >
             <GoogleMap
