@@ -24,16 +24,15 @@ const FindPainter = () => {
 
     const fetchApiKey = async () => {
       try {
-        const { data, error } = await supabase
+        const { data, error: fetchError } = await supabase
           .from('secrets')
           .select('value')
           .eq('name', 'GOOGLE_MAPS_API_KEY')
-          .single();
+          .maybeSingle();
 
-        if (error) {
-          console.error('Error fetching API key:', error);
+        if (fetchError) {
+          console.error('Error fetching API key:', fetchError);
           setError("Unable to load Google Maps. Please try again later.");
-          toast.error("Failed to load Google Maps API key");
           return;
         }
 
