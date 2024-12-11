@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { MapPin, MessageSquare, Video, Calendar, PaintBucket, Users } from "lucide-react";
+import { MapPin, MessageSquare, Video, Calendar } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Index = () => {
   const [isHovered, setIsHovered] = useState(false);
@@ -147,9 +148,11 @@ const Index = () => {
             <p className="body-text text-gray-300 mb-8">
               Join our network of verified painters and connect with customers in your area.
             </p>
-            <button className="px-8 py-4 bg-primary-accent text-white rounded-lg transform transition-all duration-300 hover:scale-105">
-              Join as a Painter
-            </button>
+            <Link to="/join-as-painter">
+              <button className="px-8 py-4 bg-primary-accent text-white rounded-lg transform transition-all duration-300 hover:scale-105">
+                Join as a Painter
+              </button>
+            </Link>
           </motion.div>
         </div>
       </section>
