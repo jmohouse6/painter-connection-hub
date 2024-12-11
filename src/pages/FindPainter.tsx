@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PainterMap } from "@/components/painter/PainterMap";
 import { PainterSearch } from "@/components/painter/PainterSearch";
+import { AlertCircle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const center = {
   lat: 37.7749,
@@ -13,37 +15,64 @@ const FindPainter = () => {
   const [painters, setPainters] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [apiKey, setApiKey] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const storedPainters = JSON.parse(localStorage.getItem("painters") || "[]");
     setPainters(storedPainters);
 
     const fetchApiKey = async () => {
-      const { data, error } = await supabase
-        .from('secrets')
-        .select('value')
-        .eq('name', 'GOOGLE_MAPS_API_KEY')
-        .single();
+      try {
+        const { data, error } = await supabase
+          .from('secrets')
+          .select('value')
+          .eq('name', 'GOOGLE_MAPS_API_KEY')
+          .single();
 
-      if (error) {
-        toast.error("Failed to load Google Maps API key");
-        return;
-      }
+        if (error) {
+          console.error('Error fetching API key:', error);
+          setError("Unable to load Google Maps. Please try again later.");
+          toast.error("Failed to load Google Maps API key");
+          return;
+        }
 
-      if (data?.value) {
-        setApiKey(data.value);
+        if (data?.value) {
+          setApiKey(data.value);
+        } else {
+          setError("Google Maps API key not found. Please configure it in the settings.");
+        }
+      } catch (err) {
+        console.error('Error:', err);
+        setError("An unexpected error occurred. Please try again later.");
+      } finally {
+        setIsLoading(false);
       }
     };
 
     fetchApiKey();
   }, []);
 
-  if (!apiKey) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-primary flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-4">Loading Google Maps...</h2>
-          <p className="mb-4">Please wait while we fetch the API key</p>
+          <h2 className="text-2xl font-bold mb-4">Loading...</h2>
+          <p className="mb-4">Please wait while we set up the map</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-primary p-8">
+        <div className="container mx-auto max-w-4xl">
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         </div>
       </div>
     );
