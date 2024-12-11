@@ -47,8 +47,15 @@ const JoinAsPainter = () => {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-      // Here you would typically send the data to your backend
-      console.log("Form submitted:", values);
+      // Store the submission in localStorage
+      const existingPainters = JSON.parse(localStorage.getItem("painters") || "[]");
+      const newPainter = {
+        ...values,
+        id: Date.now(),
+        imageUrl: `https://source.unsplash.com/random/400x300/?painter&${Date.now()}`,
+      };
+      localStorage.setItem("painters", JSON.stringify([...existingPainters, newPainter]));
+      
       toast.success("Registration successful! We'll be in touch soon.");
       navigate("/");
     } catch (error) {
