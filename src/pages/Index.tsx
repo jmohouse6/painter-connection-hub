@@ -34,13 +34,15 @@ const Index = () => {
             <p className="body-text mb-8">
               Connect instantly with verified professional painters in your area. Get quotes, schedule consultations, and bring your vision to life.
             </p>
-            <button
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
-              className="px-8 py-4 bg-primary-accent text-white rounded-lg transform transition-all duration-300 hover:scale-105 hover:shadow-lg"
-            >
-              Find a Painter
-            </button>
+            <Link to="/find-painter">
+              <button
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+                className="px-8 py-4 bg-primary-accent text-white rounded-lg transform transition-all duration-300 hover:scale-105 hover:shadow-lg"
+              >
+                Find a Painter
+              </button>
+            </Link>
           </div>
         </motion.div>
       </section>
