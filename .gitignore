@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment / secrets (1Password is the source of truth — never commit real values)
+.env
+.env.local
+.env.*.local
+.dev.vars
