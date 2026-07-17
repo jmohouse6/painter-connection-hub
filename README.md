@@ -67,3 +67,8 @@ Simply open [Lovable](https://lovable.dev/projects/201d77b3-5c0e-4461-847a-e7bdd
 ## I want to use a custom domain - is that possible?
 
 We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+
+## Moorhouse Ecosystem
+
+This repository is part of the [Moorhouse Coating ecosystem](https://github.com/jmohouse6/ecosystem).
+See its `ECOSYSTEM.md` for platform architecture and conventions.
